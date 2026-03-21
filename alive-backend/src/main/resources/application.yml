@@ -1,0 +1,78 @@
+spring:
+  application:
+    name: alive-backend
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  datasource:
+    url: jdbc:h2:mem:alive;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jackson:
+    default-property-inclusion: non_null
+  data:
+    redis:
+      host: ${ALIVE_REDIS_HOST:localhost}
+      port: ${ALIVE_REDIS_PORT:6379}
+      timeout: 2s
+      repositories:
+        enabled: false
+
+server:
+  port: ${ALIVE_SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+alive:
+  guardian:
+    max-bindings: 3
+  alert:
+    threshold-days: 3
+    admin-receiver: SYSTEM_ADMIN
+  reminder:
+    hours:
+      - 10
+      - 20
+  jobs:
+    checkin-reminder-scan-cron: "0 */10 * * * *"
+    missed-checkin-scan-cron: "0 0 21 * * *"
+    notification-dispatch-cron: "0 */5 * * * *"
+  notification:
+    provider: "LOG"
+    open-event-base-url: ${ALIVE_OPEN_EVENT_BASE_URL:http://localhost:8080/api/v1/open/events}
+    dispatch-batch-size: 50
+    max-retries: 3
+  security:
+    jwt-secret: "alive-backend-dev-secret-key-change-me-2026-03-20"
+    admin-token-expire-minutes: 720
+    bootstrap-admin-username: "admin"
+    bootstrap-admin-password: "Admin123!"
+    bootstrap-admin-display-name: "System Admin"
+  supported-languages:
+    - zh-CN
+    - en-US
+
+logging:
+  level:
+    org.hibernate.SQL: warn
+    org.springframework.security: warn
