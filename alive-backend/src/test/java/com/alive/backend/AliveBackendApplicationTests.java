@@ -38,7 +38,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-class AliveBackendApplicationTests {
+class AliveBackendApplicationTests extends DatabaseTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -346,7 +346,7 @@ class AliveBackendApplicationTests {
         String loginPayload = """
                 {
                   "username": "admin",
-                  "password": "Admin123!"
+                  "password": "Test-only-Admin-123!"
                 }
                 """;
         String responseBody = mockMvc.perform(post("/api/v1/admin/auth/login")

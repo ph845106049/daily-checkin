@@ -6,3 +6,8 @@
 **/node_modules/
 **/dist/
 **/target/
+
+/.tools/
+.env
+.env.*
+!.env.example

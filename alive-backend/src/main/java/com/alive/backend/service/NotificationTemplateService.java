@@ -34,20 +34,32 @@ public class NotificationTemplateService {
         if (event == null) {
             throw new IllegalStateException("Safety event context is required");
         }
-        String openLink = buildOpenLink(task.getAccessToken());
-        String latestCheckin = event.getLatestCheckinAt() == null
-                ? "-"
-                : DATE_TIME_FORMATTER.format(event.getLatestCheckinAt());
-        return isEnglish(task.getLocale())
-                ? buildEnglishSafetyEventMessage(userAccount.getDisplayName(), event.getMissedDays(), latestCheckin, openLink)
-                : buildChineseSafetyEventMessage(userAccount.getDisplayName(), event.getMissedDays(), latestCheckin, openLink);
+        String link = buildOpenLink(task.getAccessToken());
+        String name = userAccount.getDisplayName();
+        int days = event.getMissedDays();
+        String latest = event.getLatestCheckinAt() == null ? null : DATE_TIME_FORMATTER.format(event.getLatestCheckinAt());
+        return switch (language(task)) {
+            case "ja" -> "【Alive】" + name + "さんが" + days + "日間チェックインしていません。前回のチェックインは"
+                    + (latest == null ? "記録されていません" : latest + "です") + "。安否をご確認ください。 " + link;
+            case "en" -> "[Alive] " + name + " hasn't checked in for " + days + (days == 1 ? " day. " : " days. ")
+                    + (latest == null ? "No previous check-in on record." : "Last check-in: " + latest + ".")
+                    + " Please check on them. " + link;
+            default -> "【Alive】" + name + " 已连续 " + days + " 天未签到。"
+                    + (latest == null ? "暂无签到记录。" : "上次签到时间为 " + latest + "。")
+                    + "请尽快确认是否安全。 " + link;
+        };
     }
 
     private String buildReminderMessage(NotificationTask task, UserAccount userAccount) {
-        int localHour = parseReminderHour(task.getTemplateCode());
-        return isEnglish(task.getLocale())
-                ? buildEnglishReminderMessage(userAccount.getDisplayName(), localHour)
-                : buildChineseReminderMessage(userAccount.getDisplayName(), localHour);
+        String time = String.format(Locale.ROOT, "%02d:00", parseReminderHour(task.getTemplateCode()));
+        String name = userAccount.getDisplayName();
+        return switch (language(task)) {
+            case "ja" -> "【Alive】" + name + "さん、現地時間" + time
+                    + "時点で、本日のチェックインがまだです。アプリでチェックインしてください。";
+            case "en" -> "[Alive] " + name + ", as of " + time
+                    + " local time, you haven't checked in today. Please open the app to check in.";
+            default -> "【Alive】" + name + "，截至当地时间 " + time + "，你今天还没有签到。请打开 App 报个平安。";
+        };
     }
 
     private String buildOpenLink(String accessToken) {
@@ -56,54 +68,19 @@ public class NotificationTemplateService {
         return normalizedBaseUrl + "/" + accessToken;
     }
 
-    private boolean isEnglish(String locale) {
-        return locale != null && locale.toLowerCase(Locale.ROOT).startsWith("en");
-    }
-
-    private String buildChineseSafetyEventMessage(
-            String displayName, Integer missedDays, String latestCheckin, String openLink) {
-        return "\u3010Alive\u3011"
-                + displayName
-                + " \u5df2\u8fde\u7eed "
-                + missedDays
-                + " \u5929\u672a\u7b7e\u5230\uff0c\u6700\u8fd1\u7b7e\u5230\u65f6\u95f4\uff1a"
-                + latestCheckin
-                + "\u3002\u8bf7\u5c3d\u5feb\u786e\u8ba4\u72b6\u6001\uff1a"
-                + openLink;
-    }
-
-    private String buildEnglishSafetyEventMessage(
-            String displayName, Integer missedDays, String latestCheckin, String openLink) {
-        return "[Alive] "
-                + displayName
-                + " has missed check-in for "
-                + missedDays
-                + " day(s). Latest check-in: "
-                + latestCheckin
-                + ". Please review the status: "
-                + openLink;
-    }
-
-    private String buildChineseReminderMessage(String displayName, int localHour) {
-        return "\u3010Alive\u3011"
-                + displayName
-                + "\uff0c\u4f60\u5728\u672c\u5730\u65f6\u95f4 "
-                + String.format("%02d:00", localHour)
-                + " \u4ecd\u672a\u5b8c\u6210\u4eca\u65e5\u7b7e\u5230\uff0c\u8bf7\u5c3d\u5feb\u6253\u5f00 App \u8fdb\u884c\u7b7e\u5230\u3002";
-    }
-
-    private String buildEnglishReminderMessage(String displayName, int localHour) {
-        return "[Alive] "
-                + displayName
-                + ", it is already "
-                + String.format("%02d:00", localHour)
-                + " in your local time and today's check-in is still pending. Please open the app and check in.";
+    private String language(NotificationTask task) {
+        String tag = task.getLocale();
+        return tag == null ? "" : Locale.forLanguageTag(tag.replace('_', '-')).getLanguage();
     }
 
     private int parseReminderHour(String templateCode) {
         if (templateCode == null || !templateCode.startsWith(REMINDER_TEMPLATE_PREFIX)) {
             throw new IllegalStateException("Invalid reminder template code: " + templateCode);
         }
-        return Integer.parseInt(templateCode.substring(REMINDER_TEMPLATE_PREFIX.length()));
+        int hour = Integer.parseInt(templateCode.substring(REMINDER_TEMPLATE_PREFIX.length()));
+        if (hour < 0 || hour > 23) {
+            throw new IllegalStateException("Invalid reminder hour: " + hour);
+        }
+        return hour;
     }
 }

@@ -1,0 +1,9 @@
+<resources>
+    <color name="sky">#09112A</color>
+    <style name="Theme.Alive" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/sky</item>
+        <item name="android:colorAccent">#AACFFF</item>
+        <item name="android:navigationBarColor">@color/sky</item>
+        <item name="android:statusBarColor">@color/sky</item>
+    </style>
+</resources>

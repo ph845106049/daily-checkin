@@ -7,6 +7,7 @@ import com.alive.backend.domain.admin.AdminUserRepository;
 import com.alive.backend.domain.admin.AdminUserStatus;
 import com.alive.backend.dto.admin.AdminLoginRequest;
 import com.alive.backend.dto.admin.AdminLoginResponse;
+import java.nio.charset.StandardCharsets;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -25,7 +26,8 @@ public class AdminAuthService {
         AdminUser adminUser = adminUserRepository.findByUsername(request.username())
                 .filter(user -> user.getStatus() == AdminUserStatus.ACTIVE)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ADMIN_INVALID_CREDENTIALS));
-        if (!passwordEncoder.matches(request.password(), adminUser.getPasswordHash())) {
+        if (request.password().getBytes(StandardCharsets.UTF_8).length > 72
+                || !passwordEncoder.matches(request.password(), adminUser.getPasswordHash())) {
             throw new BusinessException(ErrorCode.ADMIN_INVALID_CREDENTIALS);
         }
         return new AdminLoginResponse(

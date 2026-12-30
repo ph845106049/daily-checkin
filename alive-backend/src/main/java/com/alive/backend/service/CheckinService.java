@@ -2,6 +2,7 @@ package com.alive.backend.service;
 
 import com.alive.backend.common.BusinessException;
 import com.alive.backend.common.ErrorCode;
+import com.alive.backend.common.UserTimeZones;
 import com.alive.backend.domain.checkin.CheckinRecord;
 import com.alive.backend.domain.checkin.CheckinRecordRepository;
 import com.alive.backend.domain.event.SafetyEvent;
@@ -14,13 +15,12 @@ import com.alive.backend.dto.checkin.CreateCheckinRequest;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 @Service
 @RequiredArgsConstructor
@@ -33,7 +33,7 @@ public class CheckinService {
 
     @Transactional
     public CheckinResponse create(Long userId, CreateCheckinRequest request) {
-        UserAccount userAccount = userAccountService.getRequiredUser(userId);
+        UserAccount userAccount = userAccountService.getLockedUser(userId);
         ZonedDateTime userNow = nowForUser(userAccount.getTimezone());
         LocalDate checkinDate = userNow.toLocalDate();
         if (checkinRecordRepository.existsByUserIdAndCheckinDate(userAccount.getId(), checkinDate)) {
@@ -44,7 +44,7 @@ public class CheckinService {
                 .userId(userAccount.getId())
                 .checkinDate(checkinDate)
                 .checkinTime(userNow.toLocalDateTime())
-                .timezone(userAccount.getTimezone())
+                .timezone(userNow.getZone().getId())
                 .messageText(request.messageText())
                 .build();
         CheckinRecord savedRecord = checkinRecordRepository.save(checkinRecord);
@@ -56,41 +56,39 @@ public class CheckinService {
 
     @Transactional(readOnly = true)
     public List<CheckinHistoryItem> listRecent(Long userId) {
+        return history(userId, Limit.of(30));
+    }
+
+    // A longer personal history must not expose extra check-ins to event recipients.
+    @Transactional(readOnly = true)
+    public List<CheckinHistoryItem> listForEvent(Long userId) {
+        return history(userId, Limit.of(5));
+    }
+
+    private List<CheckinHistoryItem> history(Long userId, Limit limit) {
         userAccountService.getRequiredUser(userId);
-        return checkinRecordRepository.findTop5ByUserIdOrderByCheckinDateDescCheckinTimeDesc(userId).stream()
+        return checkinRecordRepository.findByUserIdOrderByCheckinDateDesc(userId, limit).stream()
                 .map(record -> new CheckinHistoryItem(
                         record.getId(), record.getCheckinDate(), record.getCheckinTime(), record.getMessageText()))
                 .toList();
     }
 
-    @Transactional(readOnly = true)
-    public boolean hasCheckedInToday(Long userId, String timezone) {
-        LocalDate today = nowForUser(timezone).toLocalDate();
-        return checkinRecordRepository.existsByUserIdAndCheckinDate(userId, today);
-    }
-
-    @Transactional(readOnly = true)
     public LocalDate currentDateForUser(String timezone) {
         return nowForUser(timezone).toLocalDate();
     }
 
     private ZonedDateTime nowForUser(String timezone) {
-        ZoneId zoneId = ZoneId.of(StringUtils.hasText(timezone) ? timezone : "Asia/Shanghai");
-        return ZonedDateTime.now(clock).withZoneSameInstant(zoneId);
+        return clock.instant().atZone(UserTimeZones.resolve(timezone));
     }
 
     private boolean closeActiveEvents(Long userId, LocalDateTime latestCheckinAt) {
-        List<SafetyEvent> activeEvents = safetyEventRepository.findAllByUserIdAndStatusIn(
-                userId,
-                List.of(
-                        SafetyEventStatus.PENDING_TRIGGER,
-                        SafetyEventStatus.TRIGGERED,
-                        SafetyEventStatus.NOTIFIED,
-                        SafetyEventStatus.UNREACHABLE));
+        List<SafetyEvent> activeEvents =
+                safetyEventRepository.findAllByUserIdAndStatusIn(userId, SafetyEventStatus.ACTIVE);
+        LocalDateTime closedAt = LocalDateTime.now(clock);
         activeEvents.forEach(event -> {
             event.setStatus(SafetyEventStatus.SAFE_CONFIRMED);
             event.setLatestCheckinAt(latestCheckinAt);
-            event.setClosedAt(LocalDateTime.now(clock));
+            event.setClosedAt(closedAt);
         });
         return !activeEvents.isEmpty();
     }

@@ -24,12 +24,11 @@ public class LoggingNotificationSender implements NotificationSender {
 
         String providerMessageId = "LOG-" + UUID.randomUUID();
         log.info(
-                "Dispatch notification provider={}, taskId={}, receiver={}, channel={}, content={}",
+                "Dispatch notification provider={}, taskId={}, channel={}, messageId={}",
                 provider,
                 notificationTask.getId(),
-                message.receiverTarget(),
                 message.channel(),
-                message.content());
+                providerMessageId);
         return new NotificationSendResult(providerMessageId);
     }
 }

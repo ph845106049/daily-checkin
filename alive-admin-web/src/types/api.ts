@@ -16,6 +16,28 @@ export interface AdminLoginResponse {
   accessToken: string
 }
 
+export interface AdminEventPage {
+  items: AdminEventSummary[]
+  total: number
+}
+
+export interface EventTrendDay {
+  date: string
+  total: number
+  active: number
+}
+
+export interface AdminEventStats {
+  trend: EventTrendDay[]
+  failedNotifications: number
+  total: number
+  active: number
+  unreachable: number
+  closed: number
+  safeConfirmed: number
+  notifications: number
+}
+
 export interface AdminEventSummary {
   eventId: number
   userId: number
@@ -58,6 +80,9 @@ export interface NotificationTaskResponse {
   failureReason: string | null
   retryCount: number
   sentAt: string | null
+  firstViewedAt?: string
+  feedbackStatus?: string
+  feedbackAt?: string
   createdAt: string
 }
 
@@ -72,6 +97,8 @@ export interface AdminEventDetail {
   latestCheckinAt: string | null
   createdAt: string
   updatedAt: string
+  assignedAdminId?: number
+  closedAt?: string
   guardianCount: number
   notificationCount: number
   guardians: GuardianResponse[]
@@ -96,4 +123,5 @@ export interface NotificationDispatchResponse {
   scannedTasks: number
   sentTasks: number
   failedTasks: number
+  cancelledTasks: number
 }

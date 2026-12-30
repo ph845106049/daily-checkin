@@ -29,14 +29,16 @@ const router = createRouter({
           component: () => import('../views/EventListView.vue'),
         },
         {
-          path: 'events/:eventId',
+          path: 'events/:eventId([1-9][0-9]*)',
           name: 'event-detail',
           component: () => import('../views/EventDetailView.vue'),
           props: true,
         },
       ],
     },
+    { path: '/:pathMatch(.*)*', redirect: '/dashboard' },
   ],
+  scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
 })
 
 router.beforeEach((to) => {

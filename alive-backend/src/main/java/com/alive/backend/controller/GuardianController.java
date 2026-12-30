@@ -26,7 +26,7 @@ public class GuardianController {
 
     @GetMapping
     public ApiResponse<List<GuardianResponse>> list(@AuthenticationPrincipal UserAuthenticationPrincipal principal) {
-        return ApiResponse.success(guardianService.listByUserId(principal.userId()));
+        return ApiResponse.success(guardianService.listCurrent(principal.userId()));
     }
 
     @PostMapping

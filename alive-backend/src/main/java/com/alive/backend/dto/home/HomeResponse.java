@@ -15,5 +15,8 @@ public record HomeResponse(
         long guardianCount,
         String activeEventStatus,
         List<GuardianResponse> guardians,
-        List<CheckinHistoryItem> recentCheckins) {
+        List<CheckinHistoryItem> recentCheckins,
+        List<Integer> reminderHours,
+        int missedDaysThreshold,
+        int guardianLimit) {
 }

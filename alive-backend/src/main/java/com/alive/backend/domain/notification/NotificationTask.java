@@ -9,6 +9,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -67,8 +68,20 @@ public class NotificationTask extends BaseTimeEntity {
     @Column(name = "retry_count", nullable = false)
     private Integer retryCount;
 
+    @Column(name = "reminder_date")
+    private LocalDate reminderDate;
+
     @Column(name = "sent_at")
     private LocalDateTime sentAt;
+
+    @Column(name = "first_viewed_at")
+    private LocalDateTime firstViewedAt;
+
+    @Column(name = "feedback_status", length = 32)
+    private String feedbackStatus;
+
+    @Column(name = "feedback_at")
+    private LocalDateTime feedbackAt;
 
     @Builder
     public NotificationTask(
@@ -85,6 +98,7 @@ public class NotificationTask extends BaseTimeEntity {
             String providerMessageId,
             String failureReason,
             Integer retryCount,
+            LocalDate reminderDate,
             LocalDateTime sentAt) {
         this.businessType = businessType;
         this.businessId = businessId;
@@ -99,6 +113,7 @@ public class NotificationTask extends BaseTimeEntity {
         this.providerMessageId = providerMessageId;
         this.failureReason = failureReason;
         this.retryCount = retryCount;
+        this.reminderDate = reminderDate;
         this.sentAt = sentAt;
     }
 }

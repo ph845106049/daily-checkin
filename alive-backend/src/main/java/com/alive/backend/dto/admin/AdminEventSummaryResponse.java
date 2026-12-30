@@ -12,7 +12,7 @@ public record AdminEventSummaryResponse(
         String status,
         LocalDate eventDate,
         LocalDateTime latestCheckinAt,
-        long guardianCount,
-        long notificationCount,
+        Long guardianCount,
+        Long notificationCount,
         LocalDateTime createdAt) {
 }

@@ -14,5 +14,8 @@ public record NotificationTaskResponse(
         String failureReason,
         Integer retryCount,
         LocalDateTime sentAt,
+        LocalDateTime firstViewedAt,
+        String feedbackStatus,
+        LocalDateTime feedbackAt,
         LocalDateTime createdAt) {
 }

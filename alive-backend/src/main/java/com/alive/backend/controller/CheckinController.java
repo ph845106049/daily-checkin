@@ -25,8 +25,10 @@ public class CheckinController {
 
     @PostMapping
     public ApiResponse<CheckinResponse> create(
-            @AuthenticationPrincipal UserAuthenticationPrincipal principal, @Valid @RequestBody CreateCheckinRequest request) {
-        return ApiResponse.success(checkinService.create(principal.userId(), request));
+            @AuthenticationPrincipal UserAuthenticationPrincipal principal,
+            @Valid @RequestBody(required = false) CreateCheckinRequest request) {
+        return ApiResponse.success(checkinService.create(
+                principal.userId(), request == null ? new CreateCheckinRequest(null) : request));
     }
 
     @GetMapping

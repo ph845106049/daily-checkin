@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="theme-color" content="#080f22">
+    <title>安全守护通知 · Alive</title>
+    <link rel="stylesheet" href="./style.css">
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <div class="night" aria-hidden="true">
+      <img src="./night-whale.webp" fetchpriority="high" alt="">
+      <svg viewBox="0 0 400 250" preserveAspectRatio="none" fill="#ffe8ca">
+        <path class="glow" d="m89 65 1 4 4 1-4 1-1 4-1-4-4-1 4-1zm272 62 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
+        <path class="glow later" d="m34 143 1 3 3 1-3 1-1 3-1-3-3-1 3-1zm235-97 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
+      </svg>
+    </div>
+    <header>
+      <div class="brand">
+        <svg width="38" height="38" aria-hidden="true" viewBox="0 0 48 48">
+          <defs>
+            <linearGradient id="a" x2=".8" y2="1">
+              <stop stop-color="#b2ebff"/>
+              <stop offset="1" stop-color="#8781fc"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#a)" d="M3 26c2-6 7-10 14-10 9 0 13 8 20 5 0-6-4-10-10-11 7-3 13 1 14 4 1-4 4-6 7-7-1 8-2 14-8 18-1 8-11 15-22 14C7 38 0 33 3 26Z"/>
+          <path fill="#eef7ff" d="M3 31c7 3 15 2 21-1-2 3-4 5-8 6 8 2 19-2 23-8-4 14-30 15-36 3Z"/>
+          <circle cx="11" cy="26" r="1.8" fill="#142144"/>
+          <path fill="#ffdf99" d="m18 1 1.7 5.3L25 8l-5.3 1.7L18 15l-1.7-5.3L11 8l5.3-1.7Z"/>
+        </svg>
+        Alive
+      </div>
+      <div id="languages" role="group" aria-label="选择语言">
+        <button type="button" lang="zh-CN">简体中文</button>
+        <button type="button" lang="ja">日本語</button>
+        <button type="button" lang="en">English</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="heading">
+        <p data-text="notice">安全守护通知</p>
+        <h1 id="title" aria-live="polite" tabindex="-1">正在加载…</h1>
+      </div>
+      <noscript>
+        <p>请启用 JavaScript 后重新打开通知。</p>
+        <p lang="ja">JavaScript を有効にし、通知のリンクを開き直してください。</p>
+        <p lang="en">Please enable JavaScript and reopen the link.</p>
+      </noscript>
+      <section id="event" hidden>
+        <p class="person"><bdi id="name"></bdi><bdi id="mobile"></bdi></p>
+        <p id="reason"></p>
+        <dl>
+          <div><dt data-text="date"></dt><dd id="date"></dd></div>
+          <div><dt data-text="latest"></dt><dd id="latest"></dd></div>
+        </dl>
+        <p id="guidance"></p>
+        <div id="actions" class="actions">
+          <button type="button" class="primary" id="safe">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
+            </svg>
+            <span data-text="safe"></span>
+          </button>
+          <button type="button" id="unreachable">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 3h4l2 5-2 2q2 4 6 6l2-2 5 2v4a1 1 0 0 1-1 1Q5 20 3 4a1 1 0 0 1 1-1Zm11 0 6 6m0-6-6 6"/>
+            </svg>
+            <span data-text="unreachable"></span>
+          </button>
+        </div>
+        <details id="history">
+          <summary data-text="history"></summary>
+          <ul id="entries"></ul>
+        </details>
+      </section>
+      <p id="error" role="alert" hidden></p>
+      <button type="button" class="primary" id="retry" data-text="reload" hidden></button>
+    </main>
+
+    <footer>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6Z M8 12l3 3 5-6"/>
+      </svg>
+      <p data-text="privacy"></p>
+    </footer>
+
+    <dialog id="confirmation" aria-labelledby="question" aria-describedby="consequence">
+      <h2 id="question"></h2>
+      <p id="consequence"></p>
+      <div class="actions">
+        <button type="button" id="cancel" data-text="cancel" autofocus></button>
+        <button type="button" id="submit" class="primary" data-text="submit"></button>
+      </div>
+    </dialog>
+  </body>
+</html>

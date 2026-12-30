@@ -10,9 +10,13 @@ public enum ErrorCode {
     CHECKIN_ALREADY_DONE("CHECKIN_001", "Today has already been checked in", HttpStatus.CONFLICT),
     GUARDIAN_LIMIT_REACHED("GUARDIAN_001", "Guardian limit reached", HttpStatus.BAD_REQUEST),
     GUARDIAN_NOT_FOUND("GUARDIAN_002", "Guardian not found", HttpStatus.NOT_FOUND),
+    GUARDIAN_ALREADY_EXISTS("GUARDIAN_003", "Guardian already added", HttpStatus.CONFLICT),
+    GUARDIAN_SELF_BINDING("GUARDIAN_004", "You cannot be your own guardian", HttpStatus.BAD_REQUEST),
+    GUARDIAN_UNBOUND("GUARDIAN_005", "Guardian is no longer bound", HttpStatus.CONFLICT),
     EVENT_NOT_FOUND("EVENT_001", "Safety event not found", HttpStatus.NOT_FOUND),
     NOTIFICATION_NOT_FOUND("NOTIFY_001", "Notification task not found", HttpStatus.NOT_FOUND),
     UNSUPPORTED_LANGUAGE("I18N_001", "Unsupported language", HttpStatus.BAD_REQUEST),
+    INVALID_TIMEZONE("I18N_002", "Invalid time zone", HttpStatus.BAD_REQUEST),
     INVALID_REQUEST("COMMON_001", "Invalid request", HttpStatus.BAD_REQUEST);
 
     private final String code;

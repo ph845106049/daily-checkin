@@ -4,12 +4,12 @@ import com.alive.backend.common.SecurityConstants;
 import com.alive.backend.config.AdminAuthenticationPrincipal;
 import com.alive.backend.config.AliveProperties;
 import com.alive.backend.domain.admin.AdminUser;
+import com.alive.backend.domain.admin.AdminUserRepository;
+import com.alive.backend.domain.admin.AdminUserStatus;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
-import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -24,6 +24,9 @@ public class AdminTokenService {
 
     private final AliveProperties aliveProperties;
     private final Clock clock;
+    private final JwtParser parser;
+    private final SecretKey signingKey;
+    private final AdminUserRepository accounts;
 
     public String generateToken(AdminUser adminUser) {
         Instant now = Instant.now(clock);
@@ -36,27 +39,22 @@ public class AdminTokenService {
                 .claim(SecurityConstants.CLAIM_ROLE, SecurityConstants.ROLE_ADMIN)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiresAt))
-                .signWith(secretKey())
+                .signWith(signingKey)
                 .compact();
     }
 
     public AdminAuthenticationPrincipal parse(String token) {
-        Claims claims = Jwts.parser().verifyWith(secretKey()).build().parseSignedClaims(token).getPayload();
+        Claims claims = parser.parseSignedClaims(token).getPayload();
         String role = claims.get(SecurityConstants.CLAIM_ROLE, String.class);
         if (!SecurityConstants.ROLE_ADMIN.equals(role)) {
             throw new JwtException("Invalid role");
         }
         Long adminId = claims.get(SecurityConstants.CLAIM_ADMIN_ID, Long.class);
         String username = claims.get(SecurityConstants.CLAIM_USERNAME, String.class);
+        if (claims.getExpiration() == null || adminId == null || !accounts.existsByIdAndStatus(adminId, AdminUserStatus.ACTIVE)) {
+            throw new JwtException("Inactive account");
+        }
         String displayName = claims.get(SecurityConstants.CLAIM_DISPLAY_NAME, String.class);
         return new AdminAuthenticationPrincipal(adminId, username, displayName);
-    }
-
-    private SecretKey secretKey() {
-        byte[] raw = aliveProperties.getSecurity().getJwtSecret().getBytes(StandardCharsets.UTF_8);
-        if (raw.length >= 32) {
-            return Keys.hmacShaKeyFor(raw);
-        }
-        return Keys.hmacShaKeyFor(Decoders.BASE64.decode(aliveProperties.getSecurity().getJwtSecret()));
     }
 }

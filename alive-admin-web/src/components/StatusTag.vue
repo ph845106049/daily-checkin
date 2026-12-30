@@ -1,35 +1,36 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { labels } from './status'
 
-const props = defineProps<{
-  status: string
-}>()
-
-const tagType = computed(() => {
-  switch (props.status) {
-    case 'NOTIFIED':
-    case 'TRIGGERED':
-      return 'danger'
-    case 'SAFE_CONFIRMED':
-      return 'success'
-    case 'UNREACHABLE':
-      return 'warning'
-    case 'CLOSED':
-      return 'info'
-    case 'SENT':
-      return 'success'
-    case 'FAILED':
-      return 'danger'
-    case 'PENDING':
-      return 'warning'
-    default:
-      return ''
-  }
-})
+defineProps<{ status: string; pendingLabel?: string }>()
 </script>
 
 <template>
-  <el-tag :type="tagType" effect="light" round>
-    {{ status }}
-  </el-tag>
+  <span class="status" :class="status">{{ status === 'PENDING' ? pendingLabel : labels[status] ?? status }}</span>
 </template>
+
+<style scoped>
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 20px;
+  padding: 3px 10px;
+  border-radius: 16px;
+  color: var(--muted);
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  white-space: nowrap;
+}
+.status::before {
+  content: '';
+  background: currentColor;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.NOTIFIED { color: var(--teal); }
+.TRIGGERED, .PENDING_TRIGGER, .PENDING { color: var(--amber); }
+.UNREACHABLE, .FAILED { color: var(--red); }
+.SAFE_CONFIRMED, .BOUND, .SENT { color: var(--green); }
+</style>

@@ -1,99 +1,129 @@
 package com.alive.backend.service;
 
-import com.alive.backend.common.BusinessException;
+import com.alive.backend.common.UserTimeZones;
+import com.alive.backend.config.AliveProperties;
+import com.alive.backend.domain.checkin.CheckinRecordRepository;
 import com.alive.backend.domain.event.SafetyEvent;
 import com.alive.backend.domain.event.SafetyEventRepository;
+import com.alive.backend.domain.event.SafetyEventStatus;
+import com.alive.backend.domain.guardian.GuardianBindingRepository;
+import com.alive.backend.domain.guardian.GuardianBindingStatus;
 import com.alive.backend.domain.notification.NotificationSendStatus;
 import com.alive.backend.domain.notification.NotificationTask;
 import com.alive.backend.domain.notification.NotificationTaskRepository;
+import com.alive.backend.domain.notification.NotificationTaskRepository.DispatchCandidate;
 import com.alive.backend.domain.user.UserAccount;
+import com.alive.backend.domain.user.UserAccountRepository;
+import com.alive.backend.domain.user.UserStatus;
 import com.alive.backend.dto.job.NotificationDispatchResponse;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class NotificationDispatchService {
 
-    private static final String SAFETY_EVENT_BUSINESS_TYPE = "SAFETY_EVENT";
-    private static final String CHECKIN_REMINDER_BUSINESS_TYPE = "CHECKIN_REMINDER";
+    private static final List<NotificationSendStatus> DISPATCHABLE =
+            List.of(NotificationSendStatus.PENDING, NotificationSendStatus.FAILED);
 
-    private final NotificationTaskRepository notificationTaskRepository;
-    private final SafetyEventRepository safetyEventRepository;
-    private final UserAccountService userAccountService;
+    private final NotificationTaskRepository tasks;
+    private final SafetyEventRepository events;
+    private final UserAccountRepository users;
+    private final GuardianBindingRepository guardians;
+    private final CheckinRecordRepository checkins;
     private final NotificationTemplateService notificationTemplateService;
     private final NotificationSender notificationSender;
-    private final com.alive.backend.config.AliveProperties aliveProperties;
+    private final AliveProperties aliveProperties;
+    private final TransactionOperations transactions;
     private final Clock clock;
 
     @Scheduled(cron = "${alive.jobs.notification-dispatch-cron}")
-    @Transactional
     public void scheduledDispatch() {
         runPendingDispatch();
     }
 
-    @Transactional
     public NotificationDispatchResponse runPendingDispatch() {
-        int batchSize = aliveProperties.getNotification().getDispatchBatchSize();
-        int maxRetries = aliveProperties.getNotification().getMaxRetries();
-        List<NotificationTask> tasks = notificationTaskRepository.findBySendStatusInAndRetryCountLessThanOrderByCreatedAtAsc(
-                List.of(NotificationSendStatus.PENDING, NotificationSendStatus.FAILED),
-                maxRetries,
-                PageRequest.of(0, batchSize));
+        var settings = aliveProperties.getNotification();
+        var candidates = tasks.findDispatchCandidates(DISPATCHABLE, settings.getMaxRetries(),
+                PageRequest.ofSize(settings.getDispatchBatchSize()));
 
-        int sentTasks = 0;
-        int failedTasks = 0;
-        for (NotificationTask task : tasks) {
-            try {
-                DispatchContext context = resolveDispatchContext(task);
-                NotificationMessage message = notificationTemplateService.render(task, context.userAccount(), context.event());
-                NotificationSendResult result = notificationSender.send(task, message);
-                task.setSendStatus(NotificationSendStatus.SENT);
-                task.setProviderMessageId(result.providerMessageId());
-                task.setFailureReason(null);
-                task.setSentAt(LocalDateTime.now(clock));
-                sentTasks++;
-            } catch (BusinessException | IllegalStateException ex) {
-                markFailed(task, ex.getMessage());
-                failedTasks++;
+        int sent = 0;
+        int failed = 0;
+        int cancelled = 0;
+        for (DispatchCandidate candidate : candidates) {
+            // Commit one outcome at a time. A later failure must not roll back earlier deliveries.
+            NotificationSendStatus outcome = transactions.execute(tx -> dispatch(candidate));
+            if (outcome == NotificationSendStatus.SENT) {
+                sent++;
+            } else if (outcome == NotificationSendStatus.FAILED) {
+                failed++;
+            } else if (outcome == NotificationSendStatus.CANCELLED) {
+                cancelled++;
             }
         }
-
-        return new NotificationDispatchResponse(tasks.size(), sentTasks, failedTasks);
+        return new NotificationDispatchResponse(sent + failed + cancelled, sent, failed, cancelled);
     }
 
-    private DispatchContext resolveDispatchContext(NotificationTask task) {
-        return switch (task.getBusinessType()) {
-            case SAFETY_EVENT_BUSINESS_TYPE -> {
-                SafetyEvent event = safetyEventRepository.findById(task.getBusinessId())
-                        .orElseThrow(() -> new IllegalStateException("Safety event not found: " + task.getBusinessId()));
-                yield new DispatchContext(userAccountService.getRequiredUser(event.getUserId()), event);
-            }
-            case CHECKIN_REMINDER_BUSINESS_TYPE ->
-                new DispatchContext(userAccountService.getRequiredUser(task.getBusinessId()), null);
-            default -> throw new IllegalStateException("Unsupported business type: " + task.getBusinessType());
-        };
-    }
-
-    private void markFailed(NotificationTask task, String message) {
-        task.setSendStatus(NotificationSendStatus.FAILED);
-        task.setRetryCount(task.getRetryCount() + 1);
-        task.setFailureReason(truncate(message));
-    }
-
-    private String truncate(String message) {
-        if (message == null || message.length() <= 500) {
-            return message;
+    private NotificationSendStatus dispatch(DispatchCandidate candidate) {
+        // Match the lock order of check-in, feedback and guardian removal.
+        UserAccount user = candidate.getUserId() == null ? null : users.findLockedById(candidate.getUserId()).orElse(null);
+        SafetyEvent event = candidate.getEventId() == null ? null : events.findLockedById(candidate.getEventId()).orElse(null);
+        NotificationTask task = tasks.findLockedById(candidate.getId()).orElse(null);
+        if (task == null || !DISPATCHABLE.contains(task.getSendStatus())
+                || task.getRetryCount() != candidate.getRetryCount()) {
+            return null; // A concurrent dispatcher already processed this attempt.
         }
-        return message.substring(0, 500);
+        if (!isStillRelevant(task, user, event)) {
+            task.setSendStatus(NotificationSendStatus.CANCELLED);
+            task.setAccessToken(null);
+            task.setFailureReason(null);
+            return task.getSendStatus();
+        }
+
+        try {
+            NotificationMessage message = notificationTemplateService.render(task, user, event);
+            NotificationSendResult result = notificationSender.send(task, message);
+            task.setProviderMessageId(result.providerMessageId());
+            task.setFailureReason(null);
+            task.setSentAt(LocalDateTime.now(clock));
+            task.setSendStatus(NotificationSendStatus.SENT);
+        } catch (RuntimeException ex) {
+            // Provider exception text can include the recipient, message and access token.
+            String reason = "Notification delivery failed (" + ex.getClass().getSimpleName() + ")";
+            task.setSendStatus(NotificationSendStatus.FAILED);
+            task.setRetryCount(task.getRetryCount() + 1);
+            task.setFailureReason(reason);
+            log.warn("Task {} attempt {}: {}", task.getId(), task.getRetryCount(), reason);
+        }
+        return task.getSendStatus();
     }
 
-    private record DispatchContext(UserAccount userAccount, SafetyEvent event) {
+    private boolean isStillRelevant(NotificationTask task, UserAccount user, SafetyEvent event) {
+        if (user == null || user.getStatus() != UserStatus.ACTIVE) {
+            return false;
+        }
+        if ("CHECKIN_REMINDER".equals(task.getBusinessType())) {
+            ZoneId zone = UserTimeZones.resolve(user.getTimezone());
+            LocalDate today = LocalDate.now(clock.withZone(zone));
+            return today.equals(CheckinReminderService.reminderDate(task, zone))
+                    && user.getMobile().equals(task.getReceiverTarget())
+                    && !checkins.existsByUserIdAndCheckinDate(user.getId(), today);
+        }
+        if (event == null || !SafetyEventStatus.ACTIVE.contains(event.getStatus()) || task.getAccessToken() == null) {
+            return false;
+        }
+        return ("ADMIN".equals(task.getReceiverType()) && task.getReceiverTarget().equals(aliveProperties.getAlert().getAdminReceiver()))
+                || ("GUARDIAN".equals(task.getReceiverType()) && guardians.findFirstByUserIdAndMobileAndStatus(
+                        user.getId(), task.getReceiverTarget(), GuardianBindingStatus.BOUND).isPresent());
     }
 }

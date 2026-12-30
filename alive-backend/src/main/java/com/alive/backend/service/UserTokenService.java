@@ -1,15 +1,14 @@
 package com.alive.backend.service;
 
 import com.alive.backend.common.SecurityConstants;
-import com.alive.backend.config.AliveProperties;
 import com.alive.backend.config.UserAuthenticationPrincipal;
 import com.alive.backend.domain.user.UserAccount;
+import com.alive.backend.domain.user.UserAccountRepository;
+import com.alive.backend.domain.user.UserStatus;
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.JwtException;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
-import java.nio.charset.StandardCharsets;
+import io.jsonwebtoken.JwtParser;
+import io.jsonwebtoken.Jwts;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -22,8 +21,10 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class UserTokenService {
 
-    private final AliveProperties aliveProperties;
     private final Clock clock;
+    private final JwtParser parser;
+    private final SecretKey signingKey;
+    private final UserAccountRepository accounts;
 
     public String generateToken(UserAccount userAccount) {
         Instant now = Instant.now(clock);
@@ -35,26 +36,21 @@ public class UserTokenService {
                 .claim(SecurityConstants.CLAIM_ROLE, SecurityConstants.ROLE_USER)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiresAt))
-                .signWith(secretKey())
+                .signWith(signingKey)
                 .compact();
     }
 
     public UserAuthenticationPrincipal parse(String token) {
-        Claims claims = Jwts.parser().verifyWith(secretKey()).build().parseSignedClaims(token).getPayload();
+        Claims claims = parser.parseSignedClaims(token).getPayload();
         String role = claims.get(SecurityConstants.CLAIM_ROLE, String.class);
         if (!SecurityConstants.ROLE_USER.equals(role)) {
             throw new JwtException("Invalid role");
         }
         Long userId = claims.get(SecurityConstants.CLAIM_USER_ID, Long.class);
+        if (claims.getExpiration() == null || userId == null || !accounts.existsByIdAndStatus(userId, UserStatus.ACTIVE)) {
+            throw new JwtException("Inactive account");
+        }
         String displayName = claims.get(SecurityConstants.CLAIM_DISPLAY_NAME, String.class);
         return new UserAuthenticationPrincipal(userId, displayName);
-    }
-
-    private SecretKey secretKey() {
-        byte[] raw = aliveProperties.getSecurity().getJwtSecret().getBytes(StandardCharsets.UTF_8);
-        if (raw.length >= 32) {
-            return Keys.hmacShaKeyFor(raw);
-        }
-        return Keys.hmacShaKeyFor(Decoders.BASE64.decode(aliveProperties.getSecurity().getJwtSecret()));
     }
 }

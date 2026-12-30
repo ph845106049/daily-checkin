@@ -1,0 +1,509 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		DA8FD21CE7784AB1B0349E71 /* DemoSession.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = BEF475123DCC44E28E583DA3 /* DemoSession.swift */;
+		};
+		AAAAAAAAAAAAAAAAAAAAAAA2 /* AliveApp.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AAAAAAAAAAAAAAAAAAAAAAA1 /* AliveApp.swift */;
+		};
+		AAAAAAAAAAAAAAAAAAAAAAA4 /* API.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AAAAAAAAAAAAAAAAAAAAAAA3 /* API.swift */;
+		};
+		AAAAAAAAAAAAAAAAAAAAAAA6 /* AppStore.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AAAAAAAAAAAAAAAAAAAAAAA5 /* AppStore.swift */;
+		};
+		AAAAAAAAAAAAAAAAAAAAAAA8 /* Design.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AAAAAAAAAAAAAAAAAAAAAAA7 /* Design.swift */;
+		};
+		AAAAAAAAAAAAAAAAAAAAAAAA /* GuardianView.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AAAAAAAAAAAAAAAAAAAAAAA9 /* GuardianView.swift */;
+		};
+		AAAAAAAAAAAAAAAAAAAAAAAC /* LoginView.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AAAAAAAAAAAAAAAAAAAAAAAB /* LoginView.swift */;
+		};
+		AAAAAAAAAAAAAAAAAAAAAAAE /* Models.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AAAAAAAAAAAAAAAAAAAAAAAD /* Models.swift */;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA10 /* Reminders.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AAAAAAAAAAAAAAAAAAAAAAAF /* Reminders.swift */;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA12 /* SessionVault.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AAAAAAAAAAAAAAAAAAAAAA11 /* SessionVault.swift */;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA14 /* SettingsView.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AAAAAAAAAAAAAAAAAAAAAA13 /* SettingsView.swift */;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA16 /* TodayView.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AAAAAAAAAAAAAAAAAAAAAA15 /* TodayView.swift */;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA18 /* AliveTests.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AAAAAAAAAAAAAAAAAAAAAA17 /* AliveTests.swift */;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA1A /* Assets.xcassets in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AAAAAAAAAAAAAAAAAAAAAA19 /* Assets.xcassets */;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA1C /* Localizable.strings in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AAAAAAAAAAAAAAAAAAAAAA1B /* Localizable.strings */;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AAAAAAAAAAAAAAAAAAAAAA1F /* ContainerProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AAAAAAAAAAAAAAAAAAAAAA1D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AAAAAAAAAAAAAAAAAAAAAA1E;
+			remoteInfo = Alive;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		BEF475123DCC44E28E583DA3 /* DemoSession.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = DemoSession.swift; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAAA1 /* AliveApp.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = AliveApp.swift; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAAA3 /* API.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAAA5 /* AppStore.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAAA7 /* Design.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAAA9 /* GuardianView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = GuardianView.swift; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAAAB /* LoginView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAAAD /* Models.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAAAF /* Reminders.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = Reminders.swift; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAA11 /* SessionVault.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = SessionVault.swift; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAA13 /* SettingsView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAA15 /* TodayView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAA17 /* AliveTests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift; path = AliveTests.swift; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAA20 /* Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAA19 /* Assets.xcassets */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAA21 /* en */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.strings; name = "en"; path = "en.lproj/Localizable.strings"; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAA22 /* zh-Hans */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAA23 /* ja */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.strings; name = "ja"; path = "ja.lproj/Localizable.strings"; sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAA24 /* Alive.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application; includeInIndex = 0; path = Alive.app; sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA25 /* AliveTests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AliveTests.xctest; sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AAAAAAAAAAAAAAAAAAAAAA26 /* Alive Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA27 /* AliveTests Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AAAAAAAAAAAAAAAAAAAAAA2B /* Root */ = {
+			isa = PBXGroup;
+			children = (
+				AAAAAAAAAAAAAAAAAAAAAA28 /* Alive sources */,
+				AAAAAAAAAAAAAAAAAAAAAA29 /* AliveTests sources */,
+				AAAAAAAAAAAAAAAAAAAAAA2A /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAA28 /* Alive sources */ = {
+			isa = PBXGroup;
+			children = (
+				AAAAAAAAAAAAAAAAAAAAAAA1 /* AliveApp.swift */,
+				AAAAAAAAAAAAAAAAAAAAAAA3 /* API.swift */,
+				AAAAAAAAAAAAAAAAAAAAAAA5 /* AppStore.swift */,
+				BEF475123DCC44E28E583DA3 /* DemoSession.swift */,
+				AAAAAAAAAAAAAAAAAAAAAAA7 /* Design.swift */,
+				AAAAAAAAAAAAAAAAAAAAAAA9 /* GuardianView.swift */,
+				AAAAAAAAAAAAAAAAAAAAAAAB /* LoginView.swift */,
+				AAAAAAAAAAAAAAAAAAAAAAAD /* Models.swift */,
+				AAAAAAAAAAAAAAAAAAAAAAAF /* Reminders.swift */,
+				AAAAAAAAAAAAAAAAAAAAAA11 /* SessionVault.swift */,
+				AAAAAAAAAAAAAAAAAAAAAA13 /* SettingsView.swift */,
+				AAAAAAAAAAAAAAAAAAAAAA15 /* TodayView.swift */,
+				AAAAAAAAAAAAAAAAAAAAAA19 /* Assets.xcassets */,
+				AAAAAAAAAAAAAAAAAAAAAA1B /* Localizable.strings */,
+				AAAAAAAAAAAAAAAAAAAAAA20 /* Info.plist */,
+			);
+			path = Alive;
+			sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAA29 /* AliveTests sources */ = {
+			isa = PBXGroup;
+			children = (
+				AAAAAAAAAAAAAAAAAAAAAA17 /* AliveTests.swift */,
+			);
+			path = AliveTests;
+			sourceTree = "<group>";
+		};
+		AAAAAAAAAAAAAAAAAAAAAA2A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AAAAAAAAAAAAAAAAAAAAAA24 /* Alive.app */,
+				AAAAAAAAAAAAAAAAAAAAAA25 /* AliveTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AAAAAAAAAAAAAAAAAAAAAA1E /* Alive */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AAAAAAAAAAAAAAAAAAAAAA2C /* Alive configs */;
+			buildPhases = (
+				AAAAAAAAAAAAAAAAAAAAAA2D /* Alive Sources */,
+				AAAAAAAAAAAAAAAAAAAAAA26 /* Alive Frameworks */,
+				AAAAAAAAAAAAAAAAAAAAAA2E /* Alive Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = Alive;
+			productName = Alive;
+			productReference = AAAAAAAAAAAAAAAAAAAAAA24 /* Alive.app */;
+			productType = "com.apple.product-type.application";
+		};
+		AAAAAAAAAAAAAAAAAAAAAA33 /* AliveTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AAAAAAAAAAAAAAAAAAAAAA2F /* AliveTests configs */;
+			buildPhases = (
+				AAAAAAAAAAAAAAAAAAAAAA30 /* AliveTests Sources */,
+				AAAAAAAAAAAAAAAAAAAAAA27 /* AliveTests Frameworks */,
+				AAAAAAAAAAAAAAAAAAAAAA31 /* AliveTests Resources */,
+			);
+			buildRules = ();
+			dependencies = (
+				AAAAAAAAAAAAAAAAAAAAAA32 /* Test dependency */,
+			);
+			name = AliveTests;
+			productName = AliveTests;
+			productReference = AAAAAAAAAAAAAAAAAAAAAA25 /* AliveTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AAAAAAAAAAAAAAAAAAAAAA1D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					AAAAAAAAAAAAAAAAAAAAAA1E = {CreatedOnToolsVersion = 16.0; };
+					AAAAAAAAAAAAAAAAAAAAAA33 = {CreatedOnToolsVersion = 16.0; TestTargetID = AAAAAAAAAAAAAAAAAAAAAA1E; };
+				};
+			};
+			buildConfigurationList = AAAAAAAAAAAAAAAAAAAAAA34 /* Project configs */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, ja, "zh-Hans", Base,);
+			mainGroup = AAAAAAAAAAAAAAAAAAAAAA2B /* Root */;
+			productRefGroup = AAAAAAAAAAAAAAAAAAAAAA2A /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AAAAAAAAAAAAAAAAAAAAAA1E /* Alive */,
+				AAAAAAAAAAAAAAAAAAAAAA33 /* AliveTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AAAAAAAAAAAAAAAAAAAAAA2E /* Alive Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AAAAAAAAAAAAAAAAAAAAAA1A /* Assets.xcassets in Resources */,
+				AAAAAAAAAAAAAAAAAAAAAA1C /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA31 /* AliveTests Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AAAAAAAAAAAAAAAAAAAAAA2D /* Alive Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AAAAAAAAAAAAAAAAAAAAAAA2 /* AliveApp.swift in Sources */,
+				AAAAAAAAAAAAAAAAAAAAAAA4 /* API.swift in Sources */,
+				AAAAAAAAAAAAAAAAAAAAAAA6 /* AppStore.swift in Sources */,
+				DA8FD21CE7784AB1B0349E71 /* DemoSession.swift in Sources */,
+				AAAAAAAAAAAAAAAAAAAAAAA8 /* Design.swift in Sources */,
+				AAAAAAAAAAAAAAAAAAAAAAAA /* GuardianView.swift in Sources */,
+				AAAAAAAAAAAAAAAAAAAAAAAC /* LoginView.swift in Sources */,
+				AAAAAAAAAAAAAAAAAAAAAAAE /* Models.swift in Sources */,
+				AAAAAAAAAAAAAAAAAAAAAA10 /* Reminders.swift in Sources */,
+				AAAAAAAAAAAAAAAAAAAAAA12 /* SessionVault.swift in Sources */,
+				AAAAAAAAAAAAAAAAAAAAAA14 /* SettingsView.swift in Sources */,
+				AAAAAAAAAAAAAAAAAAAAAA16 /* TodayView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA30 /* AliveTests Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AAAAAAAAAAAAAAAAAAAAAA18 /* AliveTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AAAAAAAAAAAAAAAAAAAAAA32 /* Test dependency */ = {
+			isa = PBXTargetDependency;
+			target = AAAAAAAAAAAAAAAAAAAAAA1E /* Alive */;
+			targetProxy = AAAAAAAAAAAAAAAAAAAAAA1F /* ContainerProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		AAAAAAAAAAAAAAAAAAAAAA1B /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				AAAAAAAAAAAAAAAAAAAAAA21 /* en */,
+				AAAAAAAAAAAAAAAAAAAAAA22 /* zh-Hans */,
+				AAAAAAAAAAAAAAAAAAAAAA23 /* ja */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		AAAAAAAAAAAAAAAAAAAAAA35 /* Project Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA36 /* Project Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA37 /* Alive Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				ALIVE_API_ORIGIN = "";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Alive/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+				PRODUCT_BUNDLE_IDENTIFIER = app.alive.dailycheckin;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+			};
+			name = Debug;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA38 /* Alive Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				ALIVE_API_ORIGIN = "";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Alive/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+				PRODUCT_BUNDLE_IDENTIFIER = app.alive.dailycheckin;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+			};
+			name = Release;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA39 /* AliveTests Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks",);
+				PRODUCT_BUNDLE_IDENTIFIER = app.alive.dailycheckin.tests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Alive.app/Alive";
+			};
+			name = Debug;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA3A /* AliveTests Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks",);
+				PRODUCT_BUNDLE_IDENTIFIER = app.alive.dailycheckin.tests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Alive.app/Alive";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AAAAAAAAAAAAAAAAAAAAAA34 /* Project configs */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AAAAAAAAAAAAAAAAAAAAAA35 /* Project Debug */,
+				AAAAAAAAAAAAAAAAAAAAAA36 /* Project Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA2C /* Alive configs */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AAAAAAAAAAAAAAAAAAAAAA37 /* Alive Debug */,
+				AAAAAAAAAAAAAAAAAAAAAA38 /* Alive Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AAAAAAAAAAAAAAAAAAAAAA2F /* AliveTests configs */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AAAAAAAAAAAAAAAAAAAAAA39 /* AliveTests Debug */,
+				AAAAAAAAAAAAAAAAAAAAAA3A /* AliveTests Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AAAAAAAAAAAAAAAAAAAAAA1D /* Project object */;
+}

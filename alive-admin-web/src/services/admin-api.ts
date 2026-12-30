@@ -1,38 +1,39 @@
-import { http, unwrapResponse } from './http'
+import { request } from './http'
 import type {
-  AdminEventDetail,
-  AdminEventSummary,
-  AdminLoginRequest,
-  AdminLoginResponse,
-  CheckinReminderScanResponse,
-  MissedCheckinScanResponse,
-  NotificationDispatchResponse,
+  AdminEventDetail, AdminEventPage, AdminEventStats, AdminLoginRequest, AdminLoginResponse,
+  CheckinReminderScanResponse, MissedCheckinScanResponse, NotificationDispatchResponse,
 } from '../types/api'
 
-export function loginAdmin(payload: AdminLoginRequest): Promise<AdminLoginResponse> {
-  return unwrapResponse(http.post('/admin/auth/login', payload))
+export function loginAdmin(body: AdminLoginRequest) {
+  return request<AdminLoginResponse>('/admin/auth/login', { method: 'POST', body })
 }
 
-export function fetchAdminEvents(): Promise<AdminEventSummary[]> {
-  return unwrapResponse(http.get('/admin/events'))
+export function fetchEventPage(
+  { page, size, status, keyword }: { page: number, size: number, status?: string, keyword?: string },
+  signal?: AbortSignal,
+) {
+  const params = new URLSearchParams({ page: String(page), size: String(size) })
+  if (status) params.set('status', status)
+  if (keyword?.trim()) params.set('keyword', keyword.trim())
+  return request<AdminEventPage>(`/admin/events/page?${params}`, { signal })
 }
 
-export function fetchAdminEventDetail(eventId: number): Promise<AdminEventDetail> {
-  return unwrapResponse(http.get(`/admin/events/${eventId}`))
+export function fetchEventStats(signal?: AbortSignal) {
+  return request<AdminEventStats>('/admin/events/stats', { signal })
 }
 
-export function closeAdminEvent(eventId: number): Promise<AdminEventDetail> {
-  return unwrapResponse(http.post(`/admin/events/${eventId}/close`))
+export function fetchAdminEventDetail(eventId: number, signal?: AbortSignal) {
+  return request<AdminEventDetail>(`/admin/events/${eventId}`, { signal })
 }
 
-export function runCheckinReminderScan(): Promise<CheckinReminderScanResponse> {
-  return unwrapResponse(http.post('/admin/jobs/checkin-reminder-scan'))
+export function closeAdminEvent(eventId: number) {
+  return request<AdminEventDetail>(`/admin/events/${eventId}/close`, { method: 'POST' })
 }
 
-export function runMissedCheckinScan(): Promise<MissedCheckinScanResponse> {
-  return unwrapResponse(http.post('/admin/jobs/missed-checkin-scan'))
+function runJob<T>(name: string) {
+  return request<T>(`/admin/jobs/${name}`, { method: 'POST', timeout: 120000 })
 }
 
-export function runNotificationDispatch(): Promise<NotificationDispatchResponse> {
-  return unwrapResponse(http.post('/admin/jobs/notification-dispatch'))
-}
+export const runCheckinReminderScan = () => runJob<CheckinReminderScanResponse>('checkin-reminder-scan')
+export const runMissedCheckinScan = () => runJob<MissedCheckinScanResponse>('missed-checkin-scan')
+export const runNotificationDispatch = () => runJob<NotificationDispatchResponse>('notification-dispatch')

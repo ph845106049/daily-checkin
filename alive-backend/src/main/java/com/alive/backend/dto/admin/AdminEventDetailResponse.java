@@ -17,6 +17,8 @@ public record AdminEventDetailResponse(
         LocalDateTime latestCheckinAt,
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
+        Long assignedAdminId,
+        LocalDateTime closedAt,
         long guardianCount,
         long notificationCount,
         List<GuardianResponse> guardians,

@@ -1,131 +1,124 @@
 package com.alive.backend.service;
 
+import com.alive.backend.common.UserTimeZones;
 import com.alive.backend.config.AliveProperties;
-import com.alive.backend.domain.checkin.CheckinRecordRepository;
 import com.alive.backend.domain.notification.NotificationSendStatus;
 import com.alive.backend.domain.notification.NotificationTask;
 import com.alive.backend.domain.notification.NotificationTaskRepository;
 import com.alive.backend.domain.user.UserAccount;
-import com.alive.backend.domain.user.UserAccountRepository;
-import com.alive.backend.domain.user.UserStatus;
+import com.alive.backend.domain.user.UserScanRepository;
 import com.alive.backend.dto.job.CheckinReminderScanResponse;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Optional;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 @Service
 @RequiredArgsConstructor
 public class CheckinReminderService {
 
-    private static final String REMINDER_BUSINESS_TYPE = "CHECKIN_REMINDER";
-    private static final String REMINDER_TEMPLATE_PREFIX = "checkin.reminder.hour.";
-
-    private final UserAccountRepository userAccountRepository;
-    private final CheckinRecordRepository checkinRecordRepository;
-    private final NotificationTaskRepository notificationTaskRepository;
+    private final ActiveUserScan scan;
+    private final UserScanRepository repository;
+    private final NotificationTaskRepository tasks;
     private final Clock clock;
     private final AliveProperties aliveProperties;
+    private final ObjectMapper objectMapper;
 
     @Scheduled(cron = "${alive.jobs.checkin-reminder-scan-cron}")
-    @Transactional
     public void scheduledCheckinReminderScan() {
         runReminderScan();
     }
 
-    @Transactional
     public CheckinReminderScanResponse runReminderScan() {
-        int matchedUsers = 0;
-        int createdTasks = 0;
-        List<UserAccount> activeUsers = userAccountRepository.findAllByStatus(UserStatus.ACTIVE);
-        for (UserAccount user : activeUsers) {
-            ZonedDateTime userNow = nowForUser(user.getTimezone());
-            Optional<ReminderSlot> slot = resolveCurrentSlot(userNow);
-            if (slot.isEmpty()) {
-                continue;
-            }
-
-            matchedUsers++;
-            if (notificationTaskRepository.existsByBusinessTypeAndBusinessIdAndTemplateCodeAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
-                    REMINDER_BUSINESS_TYPE,
-                    user.getId(),
-                    slot.get().templateCode(),
-                    toSystemLocalDateTime(slot.get().slotStart()),
-                    toSystemLocalDateTime(slot.get().slotEnd()))) {
-                continue;
-            }
-
-            if (hasCheckedInToday(user.getId(), userNow.toLocalDate())) {
-                continue;
-            }
-
-            notificationTaskRepository.save(buildReminderTask(user, slot.get()));
-            createdTasks++;
-        }
-
-        return new CheckinReminderScanResponse(activeUsers.size(), matchedUsers, createdTasks);
+        Instant now = clock.instant();
+        List<Integer> hours = aliveProperties.getReminder().getHours();
+        Counts counts = new Counts();
+        int scanned = scan.scan(
+                timezone -> hours.contains(now.atZone(UserTimeZones.resolve(timezone)).getHour()),
+                users -> {
+                    counts.matched += users.size();
+                    counts.created += processBatch(users, now);
+                });
+        return new CheckinReminderScanResponse(scanned, counts.matched, counts.created);
     }
 
-    private NotificationTask buildReminderTask(UserAccount user, ReminderSlot slot) {
-        return NotificationTask.builder()
-                .businessType(REMINDER_BUSINESS_TYPE)
+    private int processBatch(List<UserAccount> users, Instant now) {
+        Map<Long, Slot> pending = new LinkedHashMap<>();
+        for (UserAccount user : users) {
+            ZonedDateTime local = now.atZone(UserTimeZones.resolve(user.getTimezone()));
+            String template = String.format(Locale.ROOT, "checkin.reminder.hour.%02d", local.getHour());
+            pending.put(user.getId(), new Slot(user, local, template));
+        }
+
+        // At a single instant there are at most three local dates worldwide.
+        var byDate = pending.values().stream().collect(Collectors.groupingBy(Slot::day,
+                Collectors.mapping(slot -> slot.user().getId(), Collectors.toList())));
+        byDate.forEach((date, ids) -> repository.findCheckedInUsers(ids, date).forEach(pending::remove));
+        if (pending.isEmpty()) {
+            return 0;
+        }
+
+        LocalDate firstDay = byDate.keySet().stream().min(Comparator.naturalOrder()).orElseThrow();
+        LocalDateTime since = pending.values().stream()
+                .map(slot -> slot.day().atStartOfDay(slot.local().getZone()).toInstant())
+                .min(Comparator.naturalOrder()).orElseThrow()
+                .atZone(ZoneId.systemDefault()).toLocalDateTime();
+        for (NotificationTask previous : tasks.findRecentReminders(pending.keySet(), firstDay, since)) {
+            Slot slot = pending.get(previous.getBusinessId());
+            if (slot != null && slot.template().equals(previous.getTemplateCode())
+                    && slot.day().equals(reminderDate(previous, slot.local().getZone()))) {
+                pending.remove(previous.getBusinessId());
+            }
+        }
+        pending.values().forEach(this::enqueue);
+        return pending.size();
+    }
+
+    static LocalDate reminderDate(NotificationTask task, ZoneId userZone) {
+        // Before V5, only the server-local creation timestamp was persisted.
+        return task.getReminderDate() != null ? task.getReminderDate()
+                : task.getCreatedAt().atZone(ZoneId.systemDefault()).withZoneSameInstant(userZone).toLocalDate();
+    }
+
+    private void enqueue(Slot slot) {
+        UserAccount user = slot.user();
+        tasks.save(NotificationTask.builder()
+                .businessType("CHECKIN_REMINDER")
                 .businessId(user.getId())
                 .receiverType("USER")
                 .receiverTarget(user.getMobile())
                 .channel("SMS")
                 .locale(user.getLanguageCode())
-                .templateCode(slot.templateCode())
-                .templateParams("{\"displayName\":\"" + user.getDisplayName() + "\",\"hour\":" + slot.hour() + "}")
+                .templateCode(slot.template())
+                .reminderDate(slot.day())
+                .templateParams(objectMapper.createObjectNode()
+                        .put("displayName", user.getDisplayName())
+                        .put("hour", slot.local().getHour()).toString())
                 .sendStatus(NotificationSendStatus.PENDING)
                 .retryCount(0)
-                .build();
+                .build());
     }
 
-    private boolean hasCheckedInToday(Long userId, LocalDate checkinDate) {
-        return checkinRecordRepository.existsByUserIdAndCheckinDate(userId, checkinDate);
+    private record Slot(UserAccount user, ZonedDateTime local, String template) {
+        LocalDate day() {
+            return local.toLocalDate();
+        }
     }
 
-    private Optional<ReminderSlot> resolveCurrentSlot(ZonedDateTime userNow) {
-        return aliveProperties.getReminder().getHours().stream()
-                .filter(this::isValidHour)
-                .distinct()
-                .sorted(Comparator.naturalOrder())
-                .filter(hour -> hour == userNow.getHour())
-                .findFirst()
-                .map(hour -> buildSlot(userNow, hour));
-    }
-
-    private ReminderSlot buildSlot(ZonedDateTime userNow, Integer hour) {
-        ZonedDateTime slotStart = userNow.toLocalDate().atTime(hour, 0).atZone(userNow.getZone());
-        return new ReminderSlot(hour, slotStart, slotStart.plusHours(1), templateCode(hour));
-    }
-
-    private LocalDateTime toSystemLocalDateTime(ZonedDateTime userTime) {
-        return userTime.withZoneSameInstant(clock.getZone()).toLocalDateTime();
-    }
-
-    private ZonedDateTime nowForUser(String timezone) {
-        ZoneId zoneId = ZoneId.of(StringUtils.hasText(timezone) ? timezone : "Asia/Shanghai");
-        return ZonedDateTime.now(clock).withZoneSameInstant(zoneId);
-    }
-
-    private boolean isValidHour(Integer hour) {
-        return hour != null && hour >= 0 && hour <= 23;
-    }
-
-    private String templateCode(Integer hour) {
-        return REMINDER_TEMPLATE_PREFIX + String.format("%02d", hour);
-    }
-
-    private record ReminderSlot(Integer hour, ZonedDateTime slotStart, ZonedDateTime slotEnd, String templateCode) {
+    private static class Counts {
+        int matched;
+        int created;
     }
 }

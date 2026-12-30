@@ -7,5 +7,7 @@ public interface AdminUserRepository extends JpaRepository<AdminUser, Long> {
 
     Optional<AdminUser> findByUsername(String username);
 
+    boolean existsByIdAndStatus(Long id, AdminUserStatus status);
+
     boolean existsByUsername(String username);
 }

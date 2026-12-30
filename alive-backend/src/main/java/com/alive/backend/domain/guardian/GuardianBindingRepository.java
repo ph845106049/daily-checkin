@@ -9,9 +9,11 @@ public interface GuardianBindingRepository extends JpaRepository<GuardianBinding
 
     List<GuardianBinding> findAllByUserIdOrderByCreatedAtDesc(Long userId);
 
-    List<GuardianBinding> findAllByUserIdAndStatusOrderByCreatedAtDesc(Long userId, GuardianBindingStatus status);
+    List<GuardianBinding> findAllByUserIdAndStatusInOrderByCreatedAtDescIdDesc(
+            Long userId, Collection<GuardianBindingStatus> statuses);
+
+    Optional<GuardianBinding> findByIdAndUserId(Long id, Long userId);
+
 
     Optional<GuardianBinding> findFirstByUserIdAndMobileAndStatus(Long userId, String mobile, GuardianBindingStatus status);
-
-    long countByUserIdAndStatusIn(Long userId, Collection<GuardianBindingStatus> statuses);
 }

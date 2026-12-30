@@ -11,9 +11,9 @@ export const useAuthStore = defineStore('auth', () => {
   const displayName = computed(() => profile.value?.displayName ?? 'Administrator')
 
   function setSession(payload: AdminLoginResponse): void {
+    writeAdminSession(payload)
     profile.value = payload
     accessToken.value = payload.accessToken
-    writeAdminSession(payload)
   }
 
   function logout(): void {

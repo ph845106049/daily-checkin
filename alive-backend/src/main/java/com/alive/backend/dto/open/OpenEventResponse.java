@@ -12,6 +12,7 @@ public record OpenEventResponse(
         String status,
         LocalDate eventDate,
         LocalDateTime latestCheckinAt,
+        String feedbackStatus,
         String receiverType,
         String receiverName,
         String receiverTargetMasked,

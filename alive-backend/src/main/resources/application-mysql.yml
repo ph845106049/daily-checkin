@@ -3,10 +3,11 @@ spring:
     activate:
       on-profile: mysql
   datasource:
-    url: jdbc:mysql://${ALIVE_MYSQL_HOST:localhost}:${ALIVE_MYSQL_PORT:3306}/${ALIVE_MYSQL_DB:alive}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
-    username: ${ALIVE_MYSQL_USERNAME:root}
-    password: ${ALIVE_MYSQL_PASSWORD:root}
+    url: jdbc:mysql://${ALIVE_MYSQL_HOST:localhost}:${ALIVE_MYSQL_PORT:3306}/${ALIVE_MYSQL_DB:alive}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&sslMode=${ALIVE_MYSQL_SSL_MODE:VERIFY_IDENTITY}
+    username: ${ALIVE_MYSQL_USERNAME}
+    password: ${ALIVE_MYSQL_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
-  h2:
-    console:
-      enabled: false
+
+alive:
+  security:
+    jwt-secret: ${ALIVE_JWT_SECRET}

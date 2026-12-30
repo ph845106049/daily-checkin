@@ -1,26 +1,30 @@
-# Alive Admin Web
+# Alive 管理后台
 
-Alive 管理后台前端，基于 `Vue 3 + Vite + TypeScript + Element Plus`。
+Vue 3、TypeScript、Vue Router、Pinia、Element Plus 和 Vite。支持七日交互图表、预警汇总、手动调度、搜索分页、事件时间线、通知留痕及人工关闭。工作台可选每分钟自动刷新，标签页隐藏时暂停。通知状态“已创建通知”表示进入队列，“已模拟发送”表示日志发送器执行成功。
 
-## 已实现
+## 运行
 
-- 管理员登录页
-- JWT 登录态持久化
-- 调度总览页
-- 预警事件列表页
-- 事件详情页
-- 手动触发签到提醒扫描、失联预警扫描、通知分发
-
-## 本地启动
+Windows 可直接使用根目录的 [启动脚本](../README.md)。独立开发先启动后端并配置管理员，然后在本目录执行以下命令。
 
 ```powershell
-npm install
+npm ci
 npm run dev
 ```
 
-默认通过 Vite 代理把 `/api` 转发到 `http://localhost:8080`。如需修改，请复制 `.env.example` 为 `.env.local` 后调整：
+开发和预览代理默认将 `/api` 转发到 `http://127.0.0.1:8080`。需要调整时复制 `.env.example` 为 `.env.local`，修改 `VITE_PROXY_TARGET`。请求前缀为 `VITE_API_BASE=/api/v1`。所有 `VITE_` 变量均可能出现在浏览器中，不要放密码或私钥。
 
-```dotenv
-VITE_API_BASE=/api/v1
-VITE_PROXY_TARGET=http://localhost:8080
-```
+- 登录页不预填账号密码。刷新同一标签页可恢复会话，过期或收到 401 会返回登录页；登录后仅允许返回站内管理路由。
+- 事件页使用服务端分页。筛选条件保存在地址栏，返回列表可继续原来的查询。搜索请使用脱敏信息，勿在共享环境中传播包含姓名的链接。
+- 移动端列表按卡片显示。任务执行和关闭事件都需要二次确认。若请求超时，请先刷新核对结果。
+
+## 视觉与快捷操作
+
+登录页和守护人页面采用星夜插画。管理端右上角的太阳或月亮图标可以切换星夜与晨光，偏好保存在当前浏览器。使用 Ctrl + K 或 ⌘ + K 打开搜索框，方向键切换选项，回车打开，Esc 关闭。
+
+项目内置两张原创 WebP 插画。拉丁字体使用 Manrope，中文界面使用基于 Noto Sans SC 的字形子集 Alive Sans SC。未包含的字符回退到系统字体。两种字体的许可文件位于 public 目录。
+
+## 测试与发布
+
+`npm test` 运行路由安全、日期与会话测试。`npm run build` 先做类型检查，再生成 `dist/`。端到端测试需要先打包后端，详见[根目录](../README.md)。
+
+发布时用 HTTPS 托管 `dist/`，为 `/login`、`/dashboard`、`/events` 及详情路由配置回退到 `index.html`。把 `/api/` 和 `/feedback/` 原样反代到后端。禁止缓存敏感响应，避免记录链接令牌、查询参数和 Authorization 头。
